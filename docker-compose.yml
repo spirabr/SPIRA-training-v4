@@ -9,24 +9,6 @@ services:
     volumes:
       - .:/app
       - /app/.venv
-    
-  feature-engineering:
-    image: spira-training:latest
-    environment:
-      PYTHONPATH: /app
-    command: "poetry run python scripts/test_feature_engineering.py"
-    volumes:
-      - .:/app
-      - /app/.venv
-
-  feature-engineering-plus-training:
-    image: spira-training:latest
-    environment:
-      PYTHONPATH: /app
-    command: "poetry run python scripts/test_model_training_from_feature_engineering.py"
-    volumes:
-      - .:/app
-      - /app/.venv
 
   pipeline:
     image: spira-training:latest
@@ -40,21 +22,18 @@ services:
       - /app/.venv
 
   unit-tests:
-    image: spira-training:latest
+    extends:
+      service: app
     command: "poetry run pytest tests/unit"
-    volumes:
-      - .:/app
-      - /app/.venv
       
   integration-tests:
-    image: spira-training:latest
+    extends:
+      service: app
     command: "poetry run pytest tests/integration"
-    volumes:
-      - .:/app
-      - /app/.venv
       
   typecheck:
-    image: spira-training:latest
+    extends:
+      service: app
     command: "poetry run pyright src"
     volumes:
       - .:/app
